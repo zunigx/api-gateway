@@ -1,0 +1,28 @@
+server:
+  port: 8080  # Puerto del Gateway
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: microservicio-administrador
+              uri: lb://microservicio-administrador  # lb = load balanced (balanceo de carga)
+              predicates:
+                - Path=/api/usuarios/**  # Si la URL empieza con /api/users/
+              filters:
+                - StripPrefix=0  # No elimina ninguna parte del path
+            - id: microservicio-coordinador
+              uri: lb://microservicio-coordinador
+              predicates:
+                - Path=/api/materias/** 
+              filters:
+                - StripPrefix=0
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
