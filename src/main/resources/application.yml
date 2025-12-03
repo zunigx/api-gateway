@@ -6,21 +6,55 @@ spring:
     name: api-gateway
   cloud:
     gateway:
-      server:
-        webmvc:
-          routes:
-            - id: microservicio-administrador
-              uri: lb://microservicio-administrador  # lb = load balanced (balanceo de carga)
-              predicates:
-                - Path=/api/usuarios/**  # Si la URL empieza con /api/users/
-              filters:
-                - StripPrefix=0  # No elimina ninguna parte del path
-            - id: microservicio-coordinador
-              uri: lb://microservicio-coordinador
-              predicates:
-                - Path=/api/materias/** 
-              filters:
-                - StripPrefix=0
+      routes:
+        - id: microservicio-administrador
+          uri: lb://microservicio-administrador
+          predicates:
+            - Path=/api/usuarios, /api/usuarios/**
+            
+
+        - id: microservicio-coordinador
+          uri: lb://microservicio-coordinador
+          predicates:
+            - Path=/api/materias, /api/materias/**
+            
+        - id: microservicio-division
+          uri: lb://microservicio-division
+          predicates:
+            - Path=/api/divisiones, /api/divisiones/**
+
+        - id: microservicio-division-programas
+          uri: lb://microservicio-division
+          predicates:
+            - Path=/api/programas, /api/programas/**
+
+
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials Access-Control-Allow-Headers Access-Control-Allow-Methods RETAIN_FIRST
+
+      # ==== CONFIGURACIÓN GLOBAL DE CORS (WebFlux Gateway) ====
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:5173"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - PATCH
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            exposedHeaders:
+              - "*"
+            allowCredentials: true
+            maxAge: 3600
+      discovery:
+        locator:
+          enabled: true
+          lowerCaseServiceId: true
 
 eureka:
   client:
